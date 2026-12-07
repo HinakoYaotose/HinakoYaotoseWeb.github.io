@@ -1,14 +1,1658 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>My First Web</title>
+    <meta name="description" content="yeb">
+    <meta name="author" content="Hinako">
+    <link rel="icon" type="image/jpeg" href="rsc/img/Hinako.jpg">
+
+    <title>Hinako的小窝</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: "Microsoft Yahei", sans-serif;
+            background-color: antiquewhite;
+        }
+
+        /* ========== 导航栏========== */
+        header {
+            position: sticky;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 64px;
+
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(12px) saturate(160%);
+            -webkit-backdrop-filter: blur(12px) saturate(160%);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.25);
+
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 24px;
+            z-index: 10;
+        }
+
+        .site-logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 20px;
+            font-weight: bold;
+            color: #222;
+        }
+
+        .avatar {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            object-fit: cover;
+            display: block;
+            border: 2px solid rgba(255, 255, 255, 0.85);
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.18);
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+        }
+        .nav-links a {
+            position: relative;
+            display: flex;
+            align-items: center;
+            text-decoration: none;
+            color: #222;
+            margin: 0 36px;
+            font-size: 17px;
+            padding: 6px 0;
+        }
+        .nav-links a:hover {
+            color: #ef6fa3;
+        }
+
+        /* 当前所在页：高亮状态 */
+        .nav-links a.active {
+            color: #ef6fa3;
+            font-weight: bold;
+        }
+        .nav-links a.active::after {
+            content: "";
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            height: 2px;
+            background: #ef6fa3;
+            border-radius: 2px;
+        }
+
+        /* 导航图标：方形图片，四角做圆角 */
+        .nav-icon {
+            width: 26px;
+            height: 26px;
+            object-fit: cover;
+            border-radius: 8px;
+            margin-right: 6px;
+            display: block;
+            transition: transform 0.2s;
+        }
+        .nav-links a:hover .nav-icon {
+            transform: scale(1.12);
+            filter: drop-shadow(0 0 4px rgba(239, 111, 163, 0.8));
+        }
+
+        /* ========== 右侧语言切换（下拉菜单） ========== */
+        .lang-switch {
+            position: relative;
+            font-size: 17px;
+            color: #222;
+        }
+        .lang-btn {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background: transparent;
+            border: none;
+            color: #222;
+            font-size: 17px;
+            cursor: pointer;
+            padding: 6px 10px;
+            border-radius: 8px;
+        }
+        .lang-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .lang-menu {
+            position: absolute;
+            top: calc(100% + 8px);
+            right: 0;
+            min-width: 120px;
+            list-style: none;
+            border-radius: 12px;
+            overflow: hidden;
+            background: rgba(255, 255, 255, 0.35);
+            backdrop-filter: blur(12px) saturate(160%);
+            -webkit-backdrop-filter: blur(12px) saturate(160%);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+            display: none;
+        }
+        .lang-switch.open .lang-menu {
+            display: block;
+        }
+        .lang-menu li {
+            padding: 10px 16px;
+            cursor: pointer;
+            color: #222;
+        }
+        .lang-menu li:hover {
+            background: rgba(102, 136, 221, 0.2);
+            color: #325bbf;
+        }
+
+        /* ========== 背景视频 ========== */
+        #bg-video {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            object-fit: cover;
+            z-index: -1;
+        }
+
+        /* ========== 主页居中内容区 ========== */
+        .hero {
+            min-height: calc(100vh - 64px);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 18px;
+            padding: 30px;
+        }
+
+        .hero-avatar {
+            width: 170px;
+            height: 170px;
+            border-radius: 50%;
+            object-fit: cover;
+            display: block;
+            border: 3px solid rgba(255, 255, 255, 0.9);
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.25);
+        }
+
+        .hero-name {
+            font-size: 45px;
+            color: #fff;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+        }
+
+        .hero-bio {
+            font-size: 24px;
+            color: rgba(255, 255, 255, 0.85);
+            text-shadow: 0 1px 6px rgba(0, 0, 0, 0.5);
+        }
+
+        .github-btn {
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            background: rgba(20, 20, 20, 0.85);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.2s, background 0.2s;
+        }
+        .github-btn svg {
+            width: 24px;
+            height: 24px;
+            fill: #fff;
+        }
+        .github-btn:hover {
+            background: #ef6fa3;
+            transform: scale(1.1);
+        }
+
+        /* ========== 视图切换：隐藏区块 ========== */
+        .hidden {
+            display: none !important;
+        }
+
+        /* 视图切换：淡入 + 轻微上移，避免硬切 */
+        .page {
+            animation: pageFadeIn 0.6s ease both;
+        }
+        @keyframes pageFadeIn {
+            from { opacity: 0; transform: translateY(40px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+        /* 关闭了系统动效偏好时不做动画 */
+        @media (prefers-reduced-motion: reduce) {
+            .page { animation: none; }
+        }
+
+        /* ========== 友链区块 ========== */
+        .links-section {
+            min-height: calc(100vh - 64px);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            gap: 32px;
+            padding: 80px 30px;
+        }
+        .links-title {
+            font-size: 32px;
+            color: #fff;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+        }
+        .links-grid {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 24px;
+            max-width: 900px;
+        }
+        /* 单个友链卡片 */
+        .friend-card {
+            width: 220px;
+            padding: 22px;
+            border-radius: 18px;
+            background: rgba(255, 255, 255, 0.18);
+            backdrop-filter: blur(12px) saturate(160%);
+            -webkit-backdrop-filter: blur(12px) saturate(160%);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+            color: #fff;
+            transition: transform 0.2s, background 0.2s;
+        }
+        .friend-card:hover {
+            transform: translateY(-6px);
+            background: rgba(255, 255, 255, 0.28);
+        }
+        .friend-avatar {
+            width: 64px;
+            height: 64px;
+            border-radius: 50%;
+            object-fit: cover;
+            background: rgba(239, 111, 163, 0.6);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 26px;
+            font-weight: bold;
+            border: 2px solid rgba(255, 255, 255, 0.8);
+        }
+        .friend-card .name {
+            font-size: 18px;
+            font-weight: bold;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+        }
+        .friend-card .desc {
+            font-size: 14px;
+            color: rgba(255, 255, 255, 0.8);
+            text-align: center;
+            line-height: 1.5;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+        }
+
+        /* ========== 关于我区块 ========== */
+        .about-section {
+            min-height: calc(100vh - 64px);
+            padding-top: 90px;
+            margin-left: 22vw;
+            max-width: 780px;
+        }
+
+        .about-head {
+            display: flex;
+            align-items: center;
+            gap: 28px;
+        }
+
+        .about-avatar {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid rgba(255, 255, 255, 0.9);
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.25);
+        }
+
+        .about-head-text {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .about-name {
+            font-size: 40px;
+            font-weight: bold;
+            color: rgb(150 245 255);
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+        }
+
+        .about-slogan {
+            font-size: 22px;
+            color: rgb(150 245 255 / 0.83);
+            text-shadow: 0 1px 6px rgba(0, 0, 0, 0.5);
+        }
+
+        .about-card {
+            margin-top: 60px;
+            padding: 24px 28px;
+            border-radius: 18px;
+            background: rgba(255, 255, 255, 0.18);
+            backdrop-filter: blur(12px) saturate(160%);
+            -webkit-backdrop-filter: blur(12px) saturate(160%);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+            width: 720px;
+            max-width: 92vw;
+        }
+
+        .about-title {
+            font-size: 28px;
+            font-weight: bold;
+            margin-bottom: 18px;
+            color: rgb(150 245 255);
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+        }
+
+        .about-desc {
+            font-size: 17px;
+            color: rgba(255, 255, 255, 0.92);
+            line-height: 1.9;
+            text-shadow: 0 1px 6px rgba(0, 0, 0, 0.5);
+            /* 允许换行：不同语言长度不一，不要强制单行 */
+            white-space: normal;
+            overflow-wrap: break-word;
+            word-break: normal;
+        }
+
+        .about-btn {
+            display: block;
+            width: fit-content;
+            padding: 10px 26px;
+            background: rgba(239, 111, 163, 0.78);
+            color: #fff;
+            text-decoration: none;
+            border-radius: 10px;
+            font-size: 16px;
+            margin-top: 30px;
+            margin-left: 0;
+            transition: transform 0.2s, background 0.2s;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        }
+        .about-btn:hover {
+            background: #ef6fa3;
+            transform: translateY(-3px);
+        }
+
+        /* ========== 深入探索：模态弹窗 ========== */
+        .explore-modal {
+            position: fixed;
+            inset: 0;
+            z-index: 50;
+            display: none;                 /* 默认隐藏 */
+            align-items: center;
+            justify-content: center;
+            padding: 40px;
+        }
+        .explore-modal.open {
+            display: flex;
+        }
+
+        /* 外围：压暗 + 模糊（点这里返回） */
+        .explore-mask {
+            position: absolute;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.45);
+            backdrop-filter: blur(6px) brightness(0.75);
+            -webkit-backdrop-filter: blur(6px) brightness(0.75);
+        }
+
+        /* 中间深色面板 */
+        .explore-panel {
+            position: relative;
+            z-index: 2;
+            width: 1200px;
+            max-width: 94vw;
+            background: #23272e;
+            border-radius: 14px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
+            padding: 18px;
+            color: #eee;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+        .explore-panel-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .explore-panel-header h3 {
+            font-size: 20px;
+            color: #fff;
+        }
+        .explore-close {
+            color: #ef6fa3;
+            text-decoration: none;
+            font-size: 15px;
+            cursor: pointer;
+        }
+        .explore-close:hover {
+            text-decoration: underline;
+        }
+
+        /* 主体横向：左侧行号 + 三个板块列（历史按钮移到底部一行） */
+        .mod-body {
+            display: grid;
+            grid-template-columns: 36px 0.9fr 0.6fr 1.5fr;
+            gap: 16px;
+        }
+
+        /* 左侧：行号 + 蓝色连接线 */
+        .mod-left {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-evenly;
+            align-items: center;
+        }
+        .mod-connector {
+            position: absolute;
+            left: 50%;
+            top: 8px;
+            bottom: 8px;
+            width: 2px;
+            transform: translateX(-50%);
+            background: linear-gradient(to bottom, rgba(122, 162, 255, 0.9), rgba(122, 162, 255, 0.4));
+            box-shadow: 0 0 8px rgba(122, 162, 255, 0.45);
+        }
+        .mod-row-label {
+            position: relative;
+            z-index: 1;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: #1f2a44;
+            border: 1px solid #2f4270;
+            color: #7aa2ff;
+            font-size: 13px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* 板块列：各自独立，内部卡片错落并排 */
+        .mod-col {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .mod-col-title {
+            font-size: 15px;
+            font-weight: bold;
+            max-width: 300px;
+            padding: 10px 12px;
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 6px;
+            color: #fff;
+        }
+        .mod-row {
+            display: flex;
+            gap: 12px;
+        }
+        .mod-row > .mod-card {
+            flex: 1;
+        }
+
+        .mod-card {
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            border-radius: 8px;
+            padding: 10px 14px;
+            min-height: 64px;
+            max-width: 175px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 6px;
+            /* 磨砂玻璃基底：半透明 + 背景模糊 + 顶部内高光 */
+            background: rgba(255, 255, 255, 0.07);
+            backdrop-filter: blur(10px) saturate(160%);
+            -webkit-backdrop-filter: blur(10px) saturate(160%);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+        }
+        .mod-card .c-name {
+            font-size: 15px;
+            font-weight: 600;
+            color: #fff;
+        }
+        .mod-card .c-state {
+            font-size: 13px;
+            color: #c9d2dc;
+        }
+
+        /* 状态一：已研发（深蓝灰半透明磨砂） */
+        .mod-card.done {
+            background: rgba(43, 49, 59, 0.55);
+            border-color: rgba(90, 100, 116, 0.6);
+        }
+        .mod-card.done .c-state {
+            color: #9fd8b6;
+        }
+
+        /* 状态二：可研发（半透明斜纹磨砂） */
+        .mod-card.open {
+            background: repeating-linear-gradient(
+                    45deg,
+                    rgba(51, 56, 66, 0.55) 0, rgba(51, 56, 66, 0.55) 8px,
+                    rgba(44, 49, 58, 0.35) 8px, rgba(44, 49, 58, 0.35) 16px
+            );
+            border-color: rgba(68, 76, 88, 0.6);
+        }
+
+        /* 状态三：待研发 / 暂不可研发（暗红半透明磨砂） */
+        .mod-card.locked {
+            background:
+                    radial-gradient(rgba(255, 90, 90, 0.25) 1px, transparent 1px) 0 0 / 10px 10px,
+                    rgba(71, 34, 38, 0.55);
+            border-color: rgba(122, 48, 51, 0.6);
+        }
+        .mod-card.locked .c-state {
+            color: #e0a0a0;
+        }
+
+        /* 正在研发：卡片内嵌一条研发进度 */
+        .mod-card.working {
+            background: rgba(43, 49, 59, 0.55);
+            border-color: rgba(90, 100, 116, 0.6);
+        }
+        .mod-card.working .c-state {
+            color: #7aa2ff;
+        }
+        .mod-card.working .c-bar {
+            height: 6px;
+            border-radius: 3px;
+            background: rgba(255, 255, 255, 0.12);
+            overflow: hidden;
+        }
+        .mod-card.working .c-bar > span {
+            display: block;
+            height: 100%;
+            border-radius: 3px;
+            background: #4096ff;
+        }
+
+        /* 底部一行：我的历史按钮 */
+        .history-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            white-space: nowrap;
+            padding: 10px 18px;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 8px;
+            color: #cfd6ff;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background 0.2s;
+        }
+        .history-btn:hover {
+            background: rgba(255, 255, 255, 0.12);
+        }
+
+        /* 底部整体研发进度 */
+        .mod-footer {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding-top: 14px;
+            border-top: 1px solid rgba(255, 255, 255, 0.12);
+            font-size: 14px;
+            color: #ccc;
+        }
+        .mod-progress {
+            flex: 1;
+            height: 12px;
+            border-radius: 5px;
+            background: rgba(255, 255, 255, 0.12);
+            overflow: hidden;
+        }
+        .mod-progress > span {
+            display: block;
+            height: 100%;
+            border-radius: 5px;
+            background: #4096ff;
+        }
+        .mod-footer .footer-text {
+            white-space: nowrap;
+            color: #ccc;
+        }
+        .mod-footer .footer-percent {
+            background: #111;
+            padding: 4px 12px;
+            border-radius: 4px;
+            white-space: nowrap;
+            color: #fff;
+        }
+
+        /* ========== 文档区块（文章列表） ========== */
+        .docs-section {
+            min-height: calc(100vh - 64px);
+            max-width: 880px;
+            margin: 0 auto;
+            padding: 56px 24px 110px;
+            display: flex;
+            flex-direction: column;
+            gap: 26px;
+        }
+
+        /* 顶部「文章」标题 */
+        .docs-head {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #fff;
+            font-size: 22px;
+            font-weight: bold;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+        }
+        .docs-head svg {
+            width: 22px;
+            height: 22px;
+            stroke: #fff;
+            fill: none;
+            stroke-width: 2;
+            stroke-linejoin: round;
+            stroke-linecap: round;
+        }
+
+        .docs-list {
+            display: flex;
+            flex-direction: column;
+            gap: 26px;
+        }
+
+        /* 单篇文章卡片（浅色磨砂，参考图的白色卡片感） */
+        .doc-card {
+            position: relative;
+            display: block;
+            border-radius: 18px;
+            overflow: hidden;
+            background: rgba(255, 255, 255, 0.78);
+            backdrop-filter: blur(14px) saturate(150%);
+            -webkit-backdrop-filter: blur(14px) saturate(150%);
+            border: 1px solid rgba(255, 255, 255, 0.65);
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.18);
+            text-decoration: none;
+            color: #333;
+            transition: transform 0.25s, box-shadow 0.25s;
+        }
+        .doc-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 18px 42px rgba(0, 0, 0, 0.26);
+        }
+
+        /* 封面条：支持单图或多图并排 */
+        .doc-cover {
+            position: relative;
+            height: 152px;
+            overflow: hidden;
+            /* 悬停时高度平滑变化 */
+            transition: height 0.45s cubic-bezier(0.22, 0.61, 0.36, 1);
+        }
+        .doc-cover.multi {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 2px;
+            background: #caccd1;
+        }
+        .doc-cover .tile {
+            background-size: cover;
+            background-position: center;
+        }
+        .doc-cover.single {
+            background-size: cover;
+            background-position: center;
+        }
+        /* 用 <img> 当封面时：铺满整个封面区、裁切居中 */
+        .doc-cover img,
+        .doc-cover .tile img {
+            display: block;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* 封面顶部的元信息胶囊（发布时间 / 热度·字数·时长） */
+        .doc-meta {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 10px 12px;
+            pointer-events: none;
+        }
+        .doc-meta span {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 4px 12px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.78);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            color: #5a5f68;
+            font-size: 12.5px;
+            white-space: nowrap;
+        }
+
+        /* 卡片正文区 */
+        .doc-body {
+            padding: 16px 20px 20px;
+        }
+        /* 标题：灰色胶囊条 */
+        .doc-title {
+            display: block;
+            width: fit-content;
+            max-width: 100%;
+            padding: 8px 14px;
+            margin-bottom: 12px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.9);
+            box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.05);
+            font-size: 17px;
+            font-weight: bold;
+            color: #222;
+        }
+        /* 摘要：两行截断 */
+        .doc-excerpt {
+            font-size: 14px;
+            line-height: 1.75;
+            color: #6b7078;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        /* 底部地址小字 */
+        .doc-link {
+            margin-top: 10px;
+            font-size: 12px;
+            color: #9aa0a8;
+            word-break: break-all;
+        }
+
+        /* ---------- 悬停效果：封面拉高，标题浮到图片上 ---------- */
+        .doc-body {
+            transition: padding 0.45s cubic-bezier(0.22, 0.61, 0.36, 1);
+        }
+        .doc-excerpt,
+        .doc-link {
+            transition: opacity 0.2s ease;
+        }
+
+        /* 鼠标放上去：图片变高（152px → 320px），下方文字收掉 */
+        .doc-card:hover .doc-cover {
+            height: 320px;
+        }
+        .doc-card:hover .doc-body {
+            padding: 0;
+        }
+        .doc-card:hover .doc-excerpt,
+        .doc-card:hover .doc-link {
+            opacity: 0;
+            max-height: 0;
+            margin: 0;
+            overflow: hidden;
+        }
+        /* 标题胶囊移到图片左侧中间，像参考图那样浮在图上 */
+        .doc-card:hover .doc-title {
+            position: absolute;
+            left: 22px;
+            top: 58%;
+            transform: translateY(-50%);
+            margin: 0;
+            z-index: 3;
+            max-width: calc(100% - 44px);
+            line-height: 1.4;
+            font-size: 18px;
+            padding: 10px 18px;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
+        }
+
+        /* ---------- 文档工具栏：搜索框 + 标签分类 ---------- */
+        .docs-toolbar {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        /* 搜索框：磨砂玻璃，左侧放大镜图标 */
+        .docs-search {
+            position: relative;
+            width: 100%;
+            max-width: 420px;
+        }
+        .docs-search svg {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            width: 17px;
+            height: 17px;
+            transform: translateY(-50%);
+            stroke: rgba(255, 255, 255, 0.7);
+            fill: none;
+            stroke-width: 2;
+            pointer-events: none;
+        }
+        .docs-search input {
+            width: 100%;
+            height: 42px;
+            padding: 0 40px 0 40px;
+            border-radius: 999px;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(12px) saturate(160%);
+            -webkit-backdrop-filter: blur(12px) saturate(160%);
+            color: #fff;
+            font-size: 15px;
+            font-family: inherit;
+            outline: none;
+            transition: background 0.2s, border-color 0.2s;
+        }
+        .docs-search input::placeholder {
+            color: rgba(255, 255, 255, 0.62);
+        }
+        .docs-search input:focus {
+            background: rgba(255, 255, 255, 0.3);
+            border-color: rgba(239, 111, 163, 0.75);
+        }
+        /* 清空按钮 */
+        .docs-search .search-clear {
+            position: absolute;
+            right: 8px;
+            top: 50%;
+            transform: translateY(-50%);
+            display: none;
+            width: 26px;
+            height: 26px;
+            border: none;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.25);
+            color: #fff;
+            font-size: 14px;
+            line-height: 1;
+            cursor: pointer;
+        }
+        .docs-search .search-clear.show {
+            display: block;
+        }
+
+        /* 标签分类 */
+        .docs-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .docs-tag {
+            padding: 7px 16px;
+            border-radius: 999px;
+            border: 1px solid rgba(255, 255, 255, 0.28);
+            background: rgba(255, 255, 255, 0.16);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            color: rgba(255, 255, 255, 0.88);
+            font-size: 14px;
+            font-family: inherit;
+            cursor: pointer;
+            transition: background 0.2s, border-color 0.2s, transform 0.2s;
+        }
+        .docs-tag:hover {
+            background: rgba(255, 255, 255, 0.26);
+            transform: translateY(-1px);
+        }
+        .docs-tag.active {
+            background: rgba(239, 111, 163, 0.85);
+            border-color: rgba(239, 111, 163, 0.95);
+            color: #fff;
+            font-weight: bold;
+            box-shadow: 0 4px 14px rgba(239, 111, 163, 0.35);
+        }
+
+        /* 筛选结果为空时的提示 */
+        .docs-empty {
+            display: none;
+            padding: 50px 20px;
+            text-align: center;
+            color: rgba(255, 255, 255, 0.75);
+            font-size: 15px;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+        }
+        .docs-empty.show {
+            display: block;
+        }
+
+        /* ========== 左下角音乐唱片 ========== */
+        .music-widget {
+            position: fixed;
+            left: 28px;
+            bottom: 28px;
+            z-index: 20;
+        }
+        .disc-btn {
+            width: 64px;
+            height: 64px;
+            border: none;
+            background: transparent;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* 唱片盘面 */
+        .disc {
+            position: relative;
+            width: 64px;
+            height: 64px;
+            border-radius: 50%;
+            background: #1b1b1b;
+            background-image: repeating-radial-gradient(
+                    circle at center,
+                    #222 0, #222 2px, #111 2px, #111 4px
+            );
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+            overflow: hidden;
+        }
+
+        .disc-cover {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            object-fit: cover;
+            display: none;
+        }
+
+        .disc-label {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #f5f5f5;
+            position: relative;
+            z-index: 1;
+        }
+        .disc-label::after {
+            content: "";
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 5px;
+            height: 5px;
+            background: #111;
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        .disc-btn.playing .disc {
+            animation: spin 3s linear infinite;
+        }
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .music-panel {
+            position: absolute;
+            bottom: 76px;
+            left: 0;
+            min-width: 150px;
+            list-style: none;
+            border-radius: 12px;
+            overflow: hidden;
+            background: rgba(255, 255, 255, 0.35);
+            backdrop-filter: blur(12px) saturate(160%);
+            -webkit-backdrop-filter: blur(12px) saturate(160%);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+            display: none;
+        }
+        .music-widget.open .music-panel {
+            display: block;
+        }
+        .music-panel li {
+            padding: 10px 16px;
+            cursor: pointer;
+            color: #222;
+            font-size: 15px;
+        }
+        .music-panel li:hover,
+        .music-panel li.active {
+            background: rgba(239, 111, 163, 0.25);
+            color: #cc266a;
+        }
+    </style>
 </head>
 <body>
-    <h3>Ciallo!</h3>
-    <a href="https://space.bilibili.com/1296273730?spm_id_from=333.1391.0.0">My BiliBili</a>
+<!-- 顶部导航栏 -->
+<header>
+    <div class="site-logo">
+        <img class="avatar" src="rsc/img/Hinako.jpg" alt="头像">
+        <span>Hinako的小窝</span>
+    </div>
+
+    <div class="nav-links">
+        <a href="#home" class="active"><img class="nav-icon" src="rsc/img/home.png" alt="首页"><span data-i18n="nav_home">首页</span></a>
+        <a href="#docs"><img class="nav-icon" src="rsc/img/doc.png" alt="文档"><span data-i18n="nav_docs">文档</span></a>
+        <a href="#links"><img class="nav-icon" src="rsc/img/friend.png" alt="友链"><span data-i18n="nav_links">友链</span></a>
+        <a href="#about"><img class="nav-icon" src="rsc/img/aboutme.png" alt="关于我"><span data-i18n="nav_about">关于我</span></a>
+    </div>
+
+    <div class="lang-switch" id="langSwitch">
+        <button class="lang-btn" id="langBtn">
+            <span class="lang-text">中文</span>
+        </button>
+        <ul class="lang-menu" id="langMenu">
+            <li data-lang="zh">中文</li>
+            <li data-lang="en">English</li>
+            <li data-lang="ru">Русский</li>
+        </ul>
+    </div>
+</header>
+
+<!-- 背景视频 -->
+<video id="bg-video" autoplay muted loop playsinline>
+    <source src="rsc/img/bg.mp4" type="video/mp4">
+    浏览器不支持视频
+</video>
+
+<!-- 主页居中内容（首页区块） -->
+<main class="hero page" id="home">
+    <img class="hero-avatar" src="rsc/img/Hinako.jpg" alt="头像">
+    <h2 class="hero-name">Hinako_Yaotose</h2>
+    <p class="hero-bio" data-i18n="hero_bio">属于我的近江汐莉在哪里呢</p>
+    <a class="github-btn" href="https://github.com/HinakoYaotose" target="_blank" rel="noopener" aria-label="GitHub">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 0C5.37 0 0 5.373 0 12.001c0 5.302 3.438 9.8 8.205 11.387.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 21.795 24 17.297 24 12.001 24 5.373 18.627 0 12 0z"/>
+        </svg>
+    </a>
+</main>
+
+<!-- 友链区块（默认隐藏，点导航“友链”才显示） -->
+<section class="links-section page hidden" id="links">
+    <h2 class="links-title" data-i18n="links_title">友链</h2>
+    <div class="links-grid">
+        <a class="friend-card" href="https://warthunder.com/zh/game/about/" target="_blank" rel="noopener">
+            <img class="friend-avatar" src="rsc/img/WT.ico" alt="GalGame">
+            <span class="name">战争雷霆</span>
+            <span class="desc" data-i18n="f_desc1">世界上最好玩的GalGame</span>
+        </a>
+        <a class="friend-card" href="https://tantanchugasuki.cn/" target="_blank" rel="noopener">
+            <img class="friend-avatar" src="rsc/img/avatar.avif" alt="糖糖毬">
+            <span class="name">糖糖毬</span>
+            <span class="desc" data-i18n="f_desc2">香香软软的陆战英豪</span>
+        </a>
+        <a class="friend-card" href="https://ilestine.cn/" target="_blank" rel="noopener">
+            <img class="friend-avatar" src="rsc/img/im.jpg" alt="Lestine">
+            <span class="name">Lestine</span>
+            <span class="desc" data-i18n="f_desc3">网安会长</span>
+        </a>
+        <a class="friend-card" href="https://doriancathleen.com/" target="_blank" rel="noopener">
+            <img class="friend-avatar" src="rsc/img/Dorian.png" alt="Dorian">
+            <span class="name">Dorian</span>
+            <span class="desc" data-i18n="f_desc4">新的犟人</span>
+        </a>
+        <a class="friend-card" href="https://npiter.de/" target="_blank" rel="noopener">
+            <img class="friend-avatar" src="rsc/img/Piter.jpg" alt="Piter">
+            <span class="name">Piter</span>
+            <span class="desc" data-i18n="f_desc5">网安lzl</span>
+        </a>
+        <a class="friend-card" href="https://cdn.litianci.cn/" target="_blank" rel="noopener">
+            <img class="friend-avatar" src="rsc/img/litianci.jpg" alt="Litianci">
+            <span class="name">Litianci</span>
+            <span class="desc" data-i18n="f_desc6">记录每一次成长，把代码写成诗。</span>
+        </a>
+    </div>
+</section>
+
+<!-- 关于我区块（默认隐藏，点导航“关于我”才显示） -->
+<section class="about-section page hidden" id="about">
+    <!-- 顶部：左头像，右名字 + 口号 -->
+    <div class="about-head">
+        <img class="about-avatar" src="rsc/img/Hinako.jpg" alt="头像">
+        <div class="about-head-text">
+            <h2 class="about-name">Hinako_Yaotose</h2>
+            <p class="about-slogan" data-i18n="about_slogan">我能找到属于我的近江汐莉吗</p>
+        </div>
+    </div>
+
+    <!-- 下方：标题 + 自我介绍（磨砂玻璃卡片） -->
+    <div class="about-card">
+        <h3 class="about-title" data-i18n="about_title">关于我</h3>
+        <p class="about-desc" data-i18n="about_desc">
+            一个具有犟人精神,蛊人的智慧,混沌的精神状态,雷霆的语言系统,不善言辞的社恐类人
+        </p>
+    </div>
+
+    <!-- 按钮放在卡片外面 -->
+    <a class="about-btn" id="exploreBtn" data-i18n="about_btn" href="#">深入探索...?</a>
+</section>
+
+<!-- ========== 文档区块（默认隐藏，点导航“文档”才显示） ========== -->
+<section class="docs-section page hidden" id="docs">
+    <h2 class="docs-head">
+        <!-- 书签小图标 -->
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1z"/>
+        </svg>
+        <span data-i18n="docs_head">文章</span>
+    </h2>
+
+    <!-- 搜索框 + 标签分类 -->
+    <div class="docs-toolbar">
+        <div class="docs-search">
+            <!-- 放大镜图标 -->
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="10.5" cy="10.5" r="6.5"/>
+                <path d="M15.5 15.5l5 5"/>
+            </svg>
+            <input type="text" id="docSearch" data-i18n-placeholder="docs_search" placeholder="搜索文章标题或内容...">
+            <button class="search-clear" id="docSearchClear" type="button" aria-label="清空">×</button>
+        </div>
+
+        <div class="docs-tags" id="docTags">
+            <button class="docs-tag active" data-tag="all" type="button">全部</button>
+            <button class="docs-tag" data-tag="game" type="button">游戏</button>
+            <button class="docs-tag" data-tag="ctf" type="button">网安 CTF</button>
+            <button class="docs-tag" data-tag="study" type="button">学习</button>
+            <button class="docs-tag" data-tag="life" type="button">日常</button>
+        </div>
+    </div>
+
+    <div class="docs-list" id="docsList">
+        <a class="doc-card" data-tags="game" href="https://warthunder.com/zh/game/about/" target="_blank" rel="noopener">
+            <div class="doc-cover single" style="background:antiquewhite;">
+                <img src="rsc/img/WTbg2.jpg" alt="战争雷霆">
+            </div>
+            <div class="doc-body">
+                <span class="doc-title">暂时还没想好放些什么文章,先来玩战雷吧</span>
+                <p class="doc-excerpt">
+                    战争雷霆,一款可以让你脸红的养成系galgame
+                </p>
+                <span class="doc-link">https://warthunder.com/zh/game/about/</span>
+            </div>
+        </a>
+
+        <a class="doc-card" data-tags="game" href="https://game.doriancathleen.com/" target="_blank" rel="noopener">
+            <div class="doc-cover single" style="background:antiquewhite;">
+                <img src="rsc/img/game.png" alt="谁是伪人">
+            </div>
+            <div class="doc-body">
+                <span class="doc-title">Dorian做的神秘小游戏</span>
+                <p class="doc-excerpt">
+                    谁是卧底
+                </p>
+                <span class="doc-link">https://game.doriancathleen.com/</span>
+            </div>
+        </a>
+
+        <!-- 文章二：单张横幅封面 -->
+        <a class="doc-card" data-tags="game" href="https://www.minejufe.cn/落幕曲的一些逃课小技巧" target="_blank" rel="noopener">
+            <div class="doc-cover single" style="background:antiquewhite;">
+                <img src="rsc/img/MC.png" alt="落幕曲">
+            </div>
+            <div class="doc-body">
+                <span class="doc-title">落幕曲的一些逃课小技巧</span>
+                <p class="doc-excerpt">
+                    Ciallo～(∠・ω< )⌒★ 本文中落幕曲版本为 1.6.7.1 本篇整理了游玩落幕曲时可用的逃课经验，帮助玩家避免把这个爽包玩得...
+                </p>
+                <span class="doc-link">https://www.minejufe.cn/落幕曲的一些逃课小技巧</span>
+            </div>
+        </a>
+    </div>
+
+    <!-- 没有匹配结果时显示 -->
+    <p class="docs-empty" id="docsEmpty" data-i18n="docs_empty">没有找到匹配的文章，换个关键词或标签试试~</p>
+</section>
+
+<!-- ========== 深入探索：改装面板弹窗 ========== -->
+<div class="explore-modal" id="exploreModal">
+    <!-- 外围模糊变暗层：点这里关闭返回 -->
+    <div class="explore-mask" id="exploreMask"></div>
+
+    <!-- 中间深色面板 -->
+    <div class="explore-panel">
+        <div class="explore-panel-header">
+            <h3 data-i18n="modal_title">研发进度</h3>
+            <span class="explore-close" id="exploreClose" data-i18n="modal_close">返回</span>
+        </div>
+
+        <div class="mod-body">
+            <!-- 左侧：行号 + 蓝色连接线 -->
+            <div class="mod-left">
+                <div class="mod-connector"></div>
+                <div class="mod-row-label">Ⅰ</div>
+                <div class="mod-row-label">Ⅱ</div>
+                <div class="mod-row-label">Ⅲ</div>
+                <div class="mod-row-label">Ⅳ</div>
+            </div>
+
+            <!-- 板块一：机体部件 -->
+            <div class="mod-col">
+                <div class="mod-col-title" data-i18n="col_body">身体部件</div>
+                <div class="mod-row">
+                    <div class="mod-card done">
+                        <span class="c-name">躯干</span>
+                        <span class="c-state">研发完成(勾)</span>
+                    </div>
+                    <div class="mod-card locked">
+                        <span class="c-name">眼睛,耳朵</span>
+                        <span class="c-state">未研发</span>
+                    </div>
+                </div>
+                <div class="mod-row">
+                    <div class="mod-card open">
+                        <span class="c-name">四肢</span>
+                        <span class="c-state">可研发</span>
+                    </div>
+                    <div class="mod-card done">
+                        <span class="c-name">免疫系统</span>
+                        <span class="c-state">过度研发(研发条突破了一点格子)</span>
+                    </div>
+                </div>
+                <div class="mod-row">
+                    <div class="mod-card open">
+                        <span class="c-name">跳跃键</span>
+                        <span class="c-state">可研发</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 板块二：精神状态 -->
+            <div class="mod-col">
+                <div class="mod-col-title" data-i18n="col_mind">精神状态</div>
+                <div class="mod-card done">
+                    <span class="c-name">犟人精神</span>
+                    <span class="c-state">研发完成</span>
+                </div>
+                <div class="mod-card done">
+                    <span class="c-name">雷霆的语言系统</span>
+                    <span class="c-state">研发完成</span>
+                </div>
+                <div class="mod-card done">
+                    <span class="c-name">神秘且混沌的精神状态</span>
+                    <span class="c-state">研发完成</span>
+                </div>
+            </div>
+
+            <!-- 板块三：配件 -->
+            <div class="mod-col">
+                <div class="mod-col-title" data-i18n="col_equip">配件</div>
+                <div class="mod-row">
+                    <div class="mod-card done">
+                        <span class="c-name">Deeksleep</span>
+                        <span class="c-state">研发完成</span>
+                    </div>
+                    <div class="mod-card done">
+                        <span class="c-name">Html</span>
+                        <span class="c-state">研发完成..吧?</span>
+                    </div>
+                </div>
+                <div class="mod-row">
+                    <div class="mod-card working">
+                        <span class="c-name">高数/线代</span>
+                        <div class="c-bar"><span style="width: 10%"></span></div>
+                        <span class="c-state">(一个研发条)正在研发</span>
+                    </div>
+                    <div class="mod-card working">
+                        <span class="c-name">c语言/c++</span>
+                        <div class="c-bar"><span style="width: 25%"></span></div>
+                        <span class="c-state">(一个研发条)正在研发</span>
+                    </div>
+                    <div class="mod-card open">
+                        <span class="c-name">CSS/js</span>
+                        <span class="c-state">可研发</span>
+                    </div>
+                </div>
+                <div class="mod-row">
+                    <div class="mod-card locked">
+                        <span class="c-name">Java</span>
+                        <span class="c-state">待研发</span>
+                    </div>
+                    <div class="mod-card locked">
+                        <span class="c-name">四六级英语</span>
+                        <span class="c-state">待研发</span>
+                    </div>
+                </div>
+                <div class="mod-row">
+                    <div class="mod-card locked">
+                        <span class="c-name">待研发</span>
+                        <span class="c-state">待研发</span>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- 底部整体研发进度 + 我的历史按钮 -->
+        <div class="mod-footer">
+            <div class="mod-progress"><span style="width: 10%"></span></div>
+            <span class="footer-text" data-i18n="footer_progress">研发进度</span>
+            <span class="footer-percent">10%</span>
+            <button class="history-btn" data-i18n="history_btn">我的历史（待研发）</button>
+        </div>
+    </div>
+</div>
+
+<!-- 左下角音乐唱片 -->
+<div class="music-widget" id="musicWidget">
+    <button class="disc-btn" id="discBtn" aria-label="音乐">
+            <span class="disc">
+                <img class="disc-cover" id="discCover" alt="封面">
+                <span class="disc-label"></span>
+            </span>
+    </button>
+    <ul class="music-panel" id="musicPanel">
+        <li data-src="rsc/music/Lily.mp3" data-cover="rsc/img/Lily.jpg">リリィ</li>
+        <li data-src="rsc/music/nie.mp3" data-cover="rsc/img/nie.jpg">贄-nie-</li>
+    </ul>
+</div>
+
+<audio id="audio" preload="none"></audio>
+
+<script>
+    // ========== 语言切换（界面文案多语言） ==========
+    const langSwitch = document.getElementById('langSwitch');
+    const langBtn = document.getElementById('langBtn');
+    const langText = langBtn.querySelector('.lang-text');
+    const langItems = document.querySelectorAll('#langMenu li');
+
+    // 各语言字典：键和 HTML 里 data-i18n / data-i18n-placeholder 对应
+    const i18nDict = {
+        en: {
+            nav_home: 'Home', nav_docs: 'Docs', nav_links: 'Links', nav_about: 'About',
+            hero_bio: 'Where can I find my Oumi Shiori?',
+            links_title: 'Friends',
+            f_desc1: 'The finest GalGame in the world',
+            f_desc2: 'A soft and sweet armor hero',
+            f_desc3: 'Cybersecurity club lead',
+            f_desc4: 'A stubborn newcomer',
+            f_desc5: 'Cybersecurity lzl',
+            f_desc6: 'Recording every growth, writing code like poetry.',
+            about_slogan: 'Can I ever find my Oumi Shiori?',
+            about_title: 'About Me',
+            about_desc: 'An anxious introvert with a stubborn spirit, wit, a chaotic mind, and thunderous words.',
+            about_btn: 'Explore more...?',
+            docs_head: 'Articles',
+            docs_search: 'Search by title or content...',
+            tag_all: 'All', tag_game: 'Game', tag_ctf: 'CTF / Sec', tag_study: 'Study', tag_life: 'Life',
+            docs_empty: 'No matching articles. Try another keyword or tag~',
+            modal_title: 'Research Progress',
+            modal_close: 'Back',
+            col_body: 'Body Parts', col_mind: 'Mind State', col_equip: 'Equipment',
+            footer_progress: 'Progress',
+            history_btn: 'My History (Locked)'
+        },
+        ru: {
+            nav_home: 'Главная', nav_docs: 'Статьи', nav_links: 'Ссылки', nav_about: 'Обо мне',
+            hero_bio: 'Где же мне найти мою Оми Сиори?',
+            links_title: 'Друзья',
+            f_desc1: 'Лучшая GalGame в мире',
+            f_desc2: 'Мягкий и милый герой сухопутных боёв',
+            f_desc3: 'Глава кружка кибербезопасности',
+            f_desc4: 'Новый упрямец',
+            f_desc5: 'Кибербезопасность lzl',
+            f_desc6: 'Записываю каждый рост, пишу код как стихи.',
+            about_slogan: 'Смогу ли я найти свою Оми Сиори?',
+            about_title: 'Обо мне',
+            about_desc: 'Тревожное интровертное существо с упрямым духом, умом, хаотичным умом и громогласной речью.',
+            about_btn: 'Узнать больше...?',
+            docs_head: 'Статьи',
+            docs_search: 'Поиск по заголовку или содержанию...',
+            tag_all: 'Все', tag_game: 'Игра', tag_ctf: 'CTF / Безопасность', tag_study: 'Учёба', tag_life: 'Жизнь',
+            docs_empty: 'Ничего не найдено. Попробуйте другой запрос или тег~',
+            modal_title: 'Прогресс исследований',
+            modal_close: 'Назад',
+            col_body: 'Тело', col_mind: 'Состояние ума', col_equip: 'Снаряжение',
+            footer_progress: 'Прогресс',
+            history_btn: 'Моя история (закрыто)'
+        }
+    };
+
+    // 把指定语言的文案写回页面；zh 用 HTML 里的原始中文，不做处理
+    // 先备份中文原文，切回中文时还原
+    const zhBackup = {};
+    document.querySelectorAll('[data-i18n]').forEach(function (el) {
+        zhBackup[el.dataset.i18n] = el.textContent;
+    });
+    const zhPhBackup = {};
+    document.querySelectorAll('[data-i18n-placeholder]').forEach(function (el) {
+        zhPhBackup[el.dataset.i18nPlaceholder] = el.placeholder;
+    });
+    const zhTagBackup = {};
+    document.querySelectorAll('.docs-tag').forEach(function (btn) {
+        zhTagBackup[btn.dataset.tag] = btn.textContent;
+    });
+
+    function applyLang(lang) {
+        // 切回中文：还原备份
+        if (lang === 'zh') {
+            document.querySelectorAll('[data-i18n]').forEach(function (el) {
+                el.textContent = zhBackup[el.dataset.i18n];
+            });
+            document.querySelectorAll('[data-i18n-placeholder]').forEach(function (el) {
+                el.placeholder = zhPhBackup[el.dataset.i18nPlaceholder];
+            });
+            document.querySelectorAll('.docs-tag').forEach(function (btn) {
+                btn.textContent = zhTagBackup[btn.dataset.tag];
+            });
+            return;
+        }
+
+        const dict = i18nDict[lang];
+        if (!dict) return;
+
+        document.querySelectorAll('[data-i18n]').forEach(function (el) {
+            const key = el.dataset.i18n;
+            if (dict[key] !== undefined) el.textContent = dict[key];
+        });
+        document.querySelectorAll('[data-i18n-placeholder]').forEach(function (el) {
+            const key = el.dataset.i18nPlaceholder;
+            if (dict[key] !== undefined) el.placeholder = dict[key];
+        });
+        document.querySelectorAll('.docs-tag').forEach(function (btn) {
+            const key = 'tag_' + btn.dataset.tag;
+            if (dict[key] !== undefined) btn.textContent = dict[key];
+        });
+    }
+
+    langBtn.addEventListener('click', function () {
+        langSwitch.classList.toggle('open');
+    });
+
+    langItems.forEach(function (item) {
+        item.addEventListener('click', function () {
+            langText.textContent = item.textContent;
+            applyLang(item.dataset.lang);
+            langSwitch.classList.remove('open');
+        });
+    });
+
+    // ========== 导航：高亮 + 切换视图 ==========
+    const navLinks = document.querySelectorAll('.nav-links a');
+    const pages = document.querySelectorAll('.page');
+
+    // 根据区块 id 显示对应页面，隐藏其它页面
+    function showPage(id) {
+        const target = document.getElementById(id);
+        if (!target) return;
+        pages.forEach(function (p) { p.classList.add('hidden'); });
+        target.classList.remove('hidden');
+        // 强制重排后重启一次淡入动画，保证每次切换都重新播放
+        target.style.animation = 'none';
+        void target.offsetWidth;
+        target.style.animation = '';
+    }
+
+    navLinks.forEach(function (link) {
+        link.addEventListener('click', function (e) {
+            e.preventDefault();
+
+            const pageId = link.getAttribute('href').slice(1);
+            const target = document.getElementById(pageId);
+            if (!target) return;  // 还没做的页面：不切换、也不改高亮
+
+            navLinks.forEach(function (l) { l.classList.remove('active'); });
+            link.classList.add('active');
+            showPage(pageId);
+        });
+    });
+
+    // ========== 深入探索：弹窗打开 / 关闭 ==========
+    const exploreBtn   = document.getElementById('exploreBtn');
+    const exploreModal = document.getElementById('exploreModal');
+    const exploreMask  = document.getElementById('exploreMask');
+    const exploreClose = document.getElementById('exploreClose');
+
+    // 打开弹窗
+    exploreBtn.addEventListener('click', function (e) {
+        e.preventDefault();
+        exploreModal.classList.add('open');
+    });
+
+    // 关闭弹窗：点外围模糊层、点“返回”、按 ESC 都可以
+    function closeExplore() {
+        exploreModal.classList.remove('open');
+    }
+    exploreMask.addEventListener('click', closeExplore);   // 点旁边模糊变暗的部分返回
+    exploreClose.addEventListener('click', closeExplore);
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') closeExplore();
+    });
+
+    // ========== 文档：搜索框 + 标签分类筛选 ==========
+    const docSearch      = document.getElementById('docSearch');
+    const docSearchClear = document.getElementById('docSearchClear');
+    const docTagBtns     = document.querySelectorAll('.docs-tag');
+    const docCards       = document.querySelectorAll('#docs .doc-card');
+    const docsEmpty      = document.getElementById('docsEmpty');
+    let currentTag = 'all';   // 当前选中的标签
+
+    // 核心：按「标签 + 关键词」一起判断每张卡片显示与否
+    function filterDocs() {
+        const kw = docSearch.value.trim().toLowerCase();
+        let visible = 0;
+
+        docCards.forEach(function (card) {
+            // 卡片上 data-tags 里写的分类，空格分隔
+            const tags = (card.dataset.tags || '').split(' ');
+            const matchTag  = currentTag === 'all' || tags.indexOf(currentTag) !== -1;
+            // 搜索：整张卡片的文字（标题 + 摘要 + 地址）都参与匹配
+            const matchText = !kw || card.textContent.toLowerCase().indexOf(kw) !== -1;
+            const show = matchTag && matchText;
+
+            card.classList.toggle('hidden', !show);
+            if (show) visible++;
+        });
+
+        // 一个都没匹配上 → 显示提示
+        docsEmpty.classList.toggle('show', visible === 0);
+        // 有输入内容 → 显示清空按钮
+        docSearchClear.classList.toggle('show', kw.length > 0);
+    }
+
+    docSearch.addEventListener('input', filterDocs);
+
+    docSearchClear.addEventListener('click', function () {
+        docSearch.value = '';
+        filterDocs();
+        docSearch.focus();
+    });
+
+    docTagBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            docTagBtns.forEach(function (b) { b.classList.remove('active'); });
+            btn.classList.add('active');
+            currentTag = btn.dataset.tag;
+            filterDocs();
+        });
+    });
+
+    // ========== 音乐唱片交互 ==========
+    const musicWidget = document.getElementById('musicWidget');
+    const discBtn = document.getElementById('discBtn');
+    const discCover = document.getElementById('discCover');
+    const musicItems = document.querySelectorAll('#musicPanel li');
+    const audio = document.getElementById('audio');
+    let currentSrc = '';
+
+    discBtn.addEventListener('click', function () {
+        if (currentSrc) {
+            if (audio.paused) { audio.play(); } else { audio.pause(); }
+        }
+        musicWidget.classList.toggle('open');
+    });
+
+    musicItems.forEach(function (item) {
+        item.addEventListener('click', function () {
+            const src = item.dataset.src;
+            const cover = item.dataset.cover;
+
+            if (currentSrc === src) {
+                if (audio.paused) { audio.play(); } else { audio.pause(); }
+                return;
+            }
+
+            currentSrc = src;
+            audio.src = src;
+            audio.play();
+
+            if (cover) {
+                discCover.src = cover;
+                discCover.style.display = 'block';
+            }
+
+            musicItems.forEach(function (i) { i.classList.remove('active'); });
+            item.classList.add('active');
+        });
+    });
+
+    audio.addEventListener('play',  function () { discBtn.classList.add('playing'); });
+    audio.addEventListener('pause', function () { discBtn.classList.remove('playing'); });
+    audio.addEventListener('ended', function () { discBtn.classList.remove('playing'); });
+
+    document.addEventListener('click', function (e) {
+        if (!langSwitch.contains(e.target)) { langSwitch.classList.remove('open'); }
+        if (!musicWidget.contains(e.target)) { musicWidget.classList.remove('open'); }
+    });
+</script>
 </body>
 </html>
-
